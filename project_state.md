@@ -1,12 +1,12 @@
 # حالة المشروع — sana-dashboard
 
-**الإصدار:** `1.9.0`، منشور على GitHub (`kamalyaser31/sana-dashboard`، عام) وPages: https://kamalyaser31.github.io/sana-dashboard/، و`API_URL` يشير إلى النشر `AKfycbwxv2ue…` (النسخة 38).
+**الإصدار:** `1.9.0`، منشور على GitHub (`kamalyaser31/sana-dashboard`، عام) وPages: https://kamalyaser31.github.io/sana-dashboard/، و`API_URL` يشير إلى النشر `AKfycbwxv2ue…` (النسخة 44).
 **تاريخ التحديث:** `2026-11-03`
 
 ## البنية
 
 - `index.html`: Alpine.js 3.14.8 وTailwind 3.4.17 من CDN، RTL، وقراراتها S-38…S-46 في `PLAN_STUDENTS_SHEET.md` بمستودع السكربت. ولا روابط تنقل في أعلاها (2026-10-27).
-- `call(action, args, done)` يرسل `{action, token, test, year, args}` إلى `API_URL` بـ `fetch` ونوع `text/plain`، والرد `{ok, data, outcome}` أو `{ok: false, error, auth}`؛ و`auth` يمحو الجلسة ويعيد قسم الدخول.
+- `call(action, args, done)` يرسل `{action, token, test, year, args}` إلى `API_URL` بـ `fetch` ونوع `text/plain`، والرد `{ok, data, outcome}` أو `{ok: false, error, auth}`؛ و`auth` يمحو الجلسة ويعيد قسم الدخول. ورد `login` يحمل `data` فتُعرض مباشرة، فإن خلا منها طلبتها الصفحة.
 - الجلسة `{token, who}` في `localStorage` (`sana_dashboard_session`)، فتبقى بعد إغلاق التبويب والمتصفح حتى تنتهي جلسة الست ساعات أو يخرج (كمال 2026-11-01).
 - السنة من `data.year` بعد كل تحميل (قد يعرض السكربت السنة الماضية)، و`switchYear` يعيد التحميل بسنة من `data.years`؛ و`dayInYear()` يجعل تاريخ التكريم وشهره على السنة المعروضة. و`formerFor(teacher)` يضمّ `data.former` (طلاب السنة الماضية الذين لم يحضروا هذه السنة) إلى «الطلاب» و«الغائبون» بعلامة `former` وبلا خانات تعديل، ولا يدخلون `changedStudents`.
 - كل طالب يحمل `teacher`، والمفتاح `k(s)` = المعلم|المفتاح، لأن «كل المعلمين» يجمع طلاباً بالاسم نفسه عند معلمَين.

@@ -124,7 +124,7 @@
         </div>
         <button type="button" class="border border-gray-900 px-3 py-1 min-h-[36px] font-bold rounded" :disabled="busy" @click="refreshReports()"
                 aria-describedby="rep-refresh-hint">حدّث التقارير</button>
-        <p id="rep-refresh-hint" class="w-full">تتجدد كل عشر دقائق، والزر يجددها الآن في نحو عشرين ثانية.</p>
+        <p id="rep-refresh-hint" class="w-full">يظهر التقرير الجديد عند تحميل الصفحة. والزر يعيد قراءة الشيتات كلها، ويلزم بعد تعديلها باليد.</p>
       </div>
       <div class="overflow-x-auto" x-show="reportRows().length">
         <table class="text-sm">
@@ -699,8 +699,14 @@
           try {
             localStorage.setItem(SESSION_KEY, JSON.stringify({ token: reply.token, who: reply.name }));
           } catch (e) { /* private window: the session lasts until reload */ }
+          const message = 'دخلتَ باسم ' + reply.name + '، وحُمّلت البيانات.';
+          if (reply.data) {
+            this.load(reply.data);
+            this.status = this.landed(message);
+            return;
+          }
           this.status = 'جارٍ تحميل البيانات…';
-          this.call('data', {}, () => this.landed('دخلتَ باسم ' + reply.name + '، وحُمّلت البيانات.'));
+          this.call('data', {}, () => this.landed(message));
         });
       },
       // The login form hides under the focused button, so focus goes to the first
