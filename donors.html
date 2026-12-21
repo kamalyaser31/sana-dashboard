@@ -41,7 +41,7 @@
       <div class="flex gap-2 items-center">
         <label for="year" class="font-semibold">السنة</label>
         <select id="year" x-model="year" @change="load()" class="min-h-[44px] px-3 border border-[#7a8f89] rounded-md bg-white">
-          <template x-for="y in years()" :key="y"><option :value="y" :selected="y === year" x-text="y"></option></template>
+          <template x-for="y in years" :key="y"><option :value="y" :selected="y === year" x-text="y"></option></template>
         </select>
       </div>
     </div>
@@ -152,14 +152,8 @@
 </div>
 
 <script>
-  // Each year's public file, published to the web: its two tabs as CSV (S-61).
-  const YEARS = {
-    '2026': {
-      totals: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aGR14f7fqNl1_dXTGZAGqQaocaBgDGhkiCDFJcBowcK9NTmmOR-3tLx6oKWPnZLMoKBN4Sk7GpsO/pub?gid=0&single=true&output=csv',
-      monthly: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aGR14f7fqNl1_dXTGZAGqQaocaBgDGhkiCDFJcBowcK9NTmmOR-3tLx6oKWPnZLMoKBN4Sk7GpsO/pub?gid=1942124452&single=true&output=csv',
-    },
-  };
-  const ACADEMY = 'الأكاديمية';
+  // The same script as the dashboard; it gives anyone these numbers, and only these.
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwxv2ueJUqhNRX-rBSBGLqzm9ReKH59pWftoYi-cfRF7CdU8MK60XJZeyuKI2qhqm7I/exec';
   // The last day a month takes edits: it freezes on the 3rd of the next (Kamal, 2026-11-03).
   const FREEZE_DAY = 2;
   // The first month whose students are counted.
@@ -199,70 +193,34 @@
     { key: 'كفالة الطالب في الشهر', label: 'كفالة الطالب في الشهر (جنيه)', money: true },
   ];
 
-  /** Rows of a CSV text; quoted cells may hold commas, quotes and line breaks. */
-  function parseCsv(text) {
-    const rows = [];
-    let row = [], cell = '', quoted = false;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (quoted) {
-        if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-        else if (ch === '"') quoted = false;
-        else cell += ch;
-      } else if (ch === '"') quoted = true;
-      else if (ch === ',') { row.push(cell); cell = ''; }
-      else if (ch === '\n' || ch === '\r') {
-        if (ch === '\r' && text[i + 1] === '\n') i++;
-        row.push(cell); rows.push(row); row = []; cell = '';
-      } else cell += ch;
-    }
-    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-    return rows.map(r => r.map(c => c.trim()));
-  }
-
-  /** The rows below the header that starts with firstHeader, as objects by header name. */
-  function readTab(text, firstHeader) {
-    const rows = parseCsv(text.replace(/^﻿/, ''));
-    const at = rows.findIndex(r => r[0] === firstHeader);
-    if (at === -1) throw new Error('header');
-    const headers = rows[at];
-    return {
-      before: rows.slice(0, at),
-      rows: rows.slice(at + 1).map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] === undefined ? '' : r[i]]))),
-    };
-  }
-
   function donors() {
     return {
       MONTH_COLUMNS, TOTAL_COLUMNS, CHART_COLUMNS, TERMS,
-      year: '', months: [], totals: null, updated: '', status: '', error: '', showCurrent: false,
+      year: '', years: [], months: [], totals: null, updated: '', status: '', error: '', showCurrent: false,
       card: { month: '', current: false },
 
       init() {
-        const now = String(new Date().getFullYear());
-        this.year = YEARS[now] ? now : this.years()[0];
         this.load();
       },
-      years() {
-        return Object.keys(YEARS).sort().reverse();
-      },
       load() {
-        const urls = YEARS[this.year];
         this.error = '';
         this.status = 'جارٍ تحميل الأرقام…';
-        const get = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
-        Promise.all([get(urls.totals), get(urls.monthly)])
-          .then(([totalsText, monthlyText]) => {
-            const totals = readTab(totalsText, 'المعلم');
-            const stamp = totals.before.find(r => r[0] === 'آخر تحديث');
-            this.updated = stamp ? stamp[1] : '';
-            this.totals = totals.rows.find(r => r['المعلم'] === ACADEMY) || null;
-            // The academy's row of each month; the last one wins if a month repeats.
-            const byMonth = {};
-            readTab(monthlyText, 'الشهر').rows
-              .filter(r => r['المعلم'] === ACADEMY && /^\d{4}-\d{2}$/.test(r['الشهر']))
-              .forEach(r => { byMonth[r['الشهر']] = r; });
-            this.months = Object.keys(byMonth).sort().map(m => Object.assign({ month: m }, byMonth[m]));
+        fetch(API_URL, {
+          method: 'POST',
+          // text/plain keeps the request simple, so the browser sends no CORS preflight.
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          // Without a year the script picks the newest one with an ended month.
+          body: JSON.stringify({ action: 'donors', args: this.year ? { year: this.year } : {} }),
+        })
+          .then(r => r.json())
+          .then(reply => {
+            if (!reply.ok) throw new Error(reply.error);
+            const data = reply.data;
+            this.years = data.years;
+            this.year = data.year;
+            this.updated = data.updated;
+            this.totals = data.totals;
+            this.months = data.months;
             // The last month that has ended, not the one in progress (Kamal, 2026-11-03).
             const ended = this.months.filter(m => !this.isCurrent(m.month));
             const pick = ended.length ? ended[ended.length - 1] : this.months[this.months.length - 1];
