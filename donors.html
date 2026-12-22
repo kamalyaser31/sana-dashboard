@@ -4,7 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>أرقام أكاديمية سنا</title>
+  <title>اكفل طالباً يحفظ القرآن | أكاديمية سنا</title>
+  <meta name="description" content="تعليم القرآن الكريم مجاناً عبر الإنترنت، للصغار والكبار. كفالة الطالب 250 جنيهاً شهرياً.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:url" content="https://kamalyaser31.github.io/sana-dashboard/donors.html">
+  <meta property="og:title" content="اكفل طالباً يحفظ القرآن | أكاديمية سنا">
+  <meta property="og:description" content="تعليم القرآن الكريم مجاناً عبر الإنترنت، للصغار والكبار. كفالة الطالب 250 جنيهاً شهرياً.">
+  <meta property="og:image" content="https://kamalyaser31.github.io/sana-dashboard/donors-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="أكاديمية سنا لتعليم القرآن الكريم. سنا.. نور القرآن في كل بيت">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,16 +43,11 @@
   <a href="#main" class="sr-only focus:not-sr-only underline">تخطَّ إلى المحتوى</a>
 
   <header class="border-b border-[#d1dedb]">
-    <div class="max-w-5xl mx-auto px-6 py-5 flex flex-wrap gap-4 items-center justify-between">
-      <div class="flex gap-3 items-center">
-        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#006655" stroke-width="2"><path d="M18 8c-4-3-9-3-12-1v20c3-2 8-2 12 1 4-3 9-3 12-1V7c-3-2-8-2-12 1z"/><path d="M18 8v20"/></svg>
-        <h1 class="text-lg font-semibold">أرقام أكاديمية سنا لتعليم القرآن الكريم</h1>
-      </div>
-      <div class="flex gap-2 items-center">
-        <label for="year" class="font-semibold">السنة</label>
-        <select id="year" x-model="year" @change="load()" class="min-h-[44px] px-3 border border-[#7a8f89] rounded-md bg-white">
-          <template x-for="y in years" :key="y"><option :value="y" :selected="y === year" x-text="y"></option></template>
-        </select>
+    <div class="max-w-5xl mx-auto px-6 py-5 flex gap-3 items-center">
+      <svg aria-hidden="true" class="shrink-0" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#006655" stroke-width="2"><path d="M18 8c-4-3-9-3-12-1v20c3-2 8-2 12 1 4-3 9-3 12-1V7c-3-2-8-2-12 1z"/><path d="M18 8v20"/></svg>
+      <div>
+        <h1 class="text-lg font-semibold">أكاديمية سنا لتعليم القرآن الكريم</h1>
+        <p class="text-[#006655] font-semibold">سنا.. نور القرآن في كل بيت</p>
       </div>
     </div>
   </header>
@@ -54,18 +59,14 @@
 
   <main id="main" tabindex="-1">
 
-    <!-- The month as one sentence, then the contact links; the links show even when the numbers fail to load (Kamal, 2026-10-28). -->
-    <section aria-labelledby="month-h" class="bg-[#e6f2ef]">
-      <div class="max-w-5xl mx-auto px-6 pt-14 pb-12">
-        <h2 id="month-h" class="text-xl font-semibold text-[#006655] mb-5"
-            x-text="months.length ? 'شهر ' + monthName(card.month) + (card.current ? ' (جارٍ)' : '') : 'تبرّع وتواصل'">تبرّع وتواصل</h2>
-        <div x-show="months.length" x-cloak>
-          <p class="font-amiri font-bold text-[30px] sm:text-[44px] leading-[1.55] max-w-[30ch]" x-text="monthSentence()"></p>
-          <p class="mt-6 text-[#3d555d] max-w-[60ch]">تُحسب الأرقام آلياً من تقارير المعلمين، وتثبت أرقام كل شهر في الثالث من الشهر الذي يليه فلا تتغير.</p>
-        </div>
-        <p class="mt-6 max-w-[60ch]">لمن أراد أن يتبرع للأكاديمية أو يسأل عنها:</p>
-        <div class="flex flex-wrap gap-3 mt-4">
-          <a href="https://wa.me/201037398740" target="_blank" rel="noopener"
+    <!-- Everything down to «من نحن» shows even when the numbers fail to load (Kamal, 2026-10-28). -->
+    <section aria-labelledby="intro-h" class="bg-[#e6f2ef]">
+      <div class="max-w-5xl mx-auto px-6 pt-12 pb-12">
+        <h2 id="intro-h" class="sr-only">تعريف الأكاديمية</h2>
+        <p class="font-amiri font-bold text-[28px] sm:text-[40px] leading-[1.7]">قال رسول الله ﷺ: «خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ» <span class="block text-lg font-normal text-[#3d555d]">رواه البخاري.</span></p>
+        <p class="mt-6 text-xl max-w-[60ch]">نعلّم القرآن الكريم حفظاً وتجويداً عبر الإنترنت، للصغار والكبار، مجاناً. <span x-text="monthSentence()"></span></p>
+        <div class="flex flex-wrap gap-3 mt-8">
+          <a :href="SPONSOR_LINK" href="https://wa.me/201037398740" target="_blank" rel="noopener"
              aria-label="اكفل طالباً عبر WhatsApp (يفتح في نافذة جديدة)"
              class="inline-flex items-center min-h-[48px] px-7 rounded-lg bg-[#006655] hover:bg-[#004d40] text-white font-semibold">اكفل طالباً عبر WhatsApp</a>
           <a href="tel:+201037398740"
@@ -74,22 +75,66 @@
       </div>
     </section>
 
+    <div class="max-w-5xl mx-auto px-6">
+
+      <section aria-labelledby="sponsor-h" class="pt-12">
+        <h2 id="sponsor-h" class="font-amiri text-[32px] font-bold mb-2">اكفل طالباً بـ250 جنيهاً شهرياً</h2>
+        <p class="text-xl font-semibold text-[#006655]">كفالتك.. آيةٌ تُحفظ، وخُلقٌ يُبنى</p>
+        <p class="mt-4 max-w-[62ch]">طلابنا يتعلمون مجاناً، ومعلموهم يحتاجون إلى أجر يعينهم على الاستمرار. بكفالتك يبقى باب الحلقة مفتوحاً لمن لا يملك ثمنها.</p>
+        <h3 class="mt-6 font-semibold">اختر ما يناسبك</h3>
+        <ul class="mt-2 list-disc ps-6 space-y-1">
+          <li>كفالة طالب: 250 جنيهاً شهرياً.</li>
+          <li>كفالة طالبين: 500 جنيه شهرياً.</li>
+          <li>كفالة أربعة طلاب: 1,000 جنيه شهرياً.</li>
+          <li>ساعة تعليم: 100 جنيه، مرة واحدة.</li>
+          <li>تكريم حافظ: بما تجود به.</li>
+        </ul>
+        <p class="mt-5">راسلنا على WhatsApp، فنرسل إليك طريقة الدفع.</p>
+        <p class="mt-4">
+          <a :href="SPONSOR_LINK" href="https://wa.me/201037398740" target="_blank" rel="noopener"
+             aria-label="اكفل طالباً عبر WhatsApp (يفتح في نافذة جديدة)"
+             class="inline-flex items-center min-h-[48px] px-7 rounded-lg bg-[#006655] hover:bg-[#004d40] text-white font-semibold">اكفل طالباً عبر WhatsApp</a>
+        </p>
+      </section>
+
+      <section aria-labelledby="money-h" class="pt-12">
+        <h2 id="money-h" class="font-amiri text-[32px] font-bold mb-3">أين تذهب كفالتك</h2>
+        <p class="max-w-[62ch]">يذهب أكثر المال إلى أجور المعلمين، وباقيه إلى الإدارة وتكريم الطلاب. والتعليم عبر الإنترنت، فلا ندفع إيجاراً. وتكلفة ساعة التدريس نحو 100 جنيه.</p>
+      </section>
+
+      <section aria-labelledby="about-h" class="pt-12 pb-12">
+        <h2 id="about-h" class="font-amiri text-[32px] font-bold mb-3">من نحن</h2>
+        <p class="max-w-[62ch]">أكاديمية سنا مبادرة من أفراد، لا تتبع أي جهة. وهدفنا أن يحفظ كتاب الله ويعمل به كل من أراد، وألّا يُحرم أحد من ذلك لأنه لا يملك ثمنه.</p>
+        <ul class="mt-4 list-disc ps-6 space-y-2 max-w-[62ch]">
+          <li><strong>نعلّم:</strong> يسمّع الطالب في الحلقة حفظه الجديد ويراجع القديم، ويصحح له المعلم تلاوته.</li>
+          <li><strong>نتابع:</strong> نسأل عن الطالب إذا غاب، ونخبر وليّ أمره بمستواه، ويكتب المعلم تقريراً بعد كل حلقة.</li>
+        </ul>
+      </section>
+    </div>
+
     <div x-show="months.length" x-cloak class="max-w-5xl mx-auto px-6">
 
-      <section aria-labelledby="year-h" class="pt-12" x-show="totals">
-        <h2 id="year-h" class="font-amiri text-[32px] font-bold mb-3" x-text="'من ' + firstMonthName() + ' حتى الآن'"></h2>
-        <p class="text-xl max-w-[62ch]" x-text="yearSentence()"></p>
-        <p class="mt-6" x-show="hasCurrent()">
+      <section aria-labelledby="year-h" class="pt-12 border-t border-[#d1dedb]">
+        <h2 id="year-h" class="font-amiri text-[32px] font-bold mb-3">عملنا بالأرقام</h2>
+        <p class="text-xl max-w-[62ch]"><span x-text="yearSentence()"></span> تُحسب هذه الأرقام من تقارير المعلمين.</p>
+        <div class="mt-5 flex gap-2 items-center">
+          <label for="year" class="font-semibold">السنة</label>
+          <select id="year" x-model="year" @change="load()" class="min-h-[44px] px-3 border border-[#7a8f89] rounded-md bg-white">
+            <template x-for="y in years" :key="y"><option :value="y" :selected="y === year" x-text="y"></option></template>
+          </select>
+        </div>
+        <p class="mt-5" x-show="hasCurrent()">
           <button type="button" :aria-pressed="String(showCurrent)" @click="showCurrent = !showCurrent"
                   class="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-lg border-2 border-[#006655] font-semibold"
                   :class="showCurrent ? 'bg-[#006655] text-white' : 'text-[#006655]'"
                   aria-describedby="current-hint">اعرض الشهر الجاري</button>
           <span id="current-hint" class="block mt-2 text-[#3d555d]"
-                x-text="'تبدأ الأرقام بالأشهر التي انتهت؛ والزر يضيف ' + monthName(thisMonth()) + ' حتى اليوم، بلا مصروف ولا كفالة حتى ينتهي.'"></span>
+                x-text="'تبدأ الأرقام بالأشهر التي انتهت؛ والزر يضيف ' + monthName(thisMonth()) + ' حتى اليوم، بلا مصروف ولا تكلفة ساعة حتى ينتهي.'"></span>
         </p>
+        <p class="mt-5" x-show="!shown().length">لم ينتهِ شهر في هذه السنة بعد.</p>
       </section>
 
-      <section aria-labelledby="charts-h" class="pt-12">
+      <section aria-labelledby="charts-h" class="pt-12" x-show="shown().length">
         <h2 id="charts-h" class="font-amiri text-[32px] font-bold mb-6">شهراً بشهر</h2>
         <div class="grid sm:grid-cols-2 gap-10">
           <template x-for="c in CHART_COLUMNS" :key="c.key">
@@ -110,7 +155,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="months-h" class="pt-12">
+      <section aria-labelledby="months-h" class="pt-12" x-show="shown().length">
         <h2 id="months-h" class="font-amiri text-[32px] font-bold mb-4">كل الأشهر</h2>
         <div class="overflow-x-auto">
           <table class="text-[15px] w-full">
@@ -156,8 +201,13 @@
   const API_URL = 'https://script.google.com/macros/s/AKfycbwxv2ueJUqhNRX-rBSBGLqzm9ReKH59pWftoYi-cfRF7CdU8MK60XJZeyuKI2qhqm7I/exec';
   // The last day a month takes edits: it freezes on the 3rd of the next (Kamal, 2026-11-03).
   const FREEZE_DAY = 2;
-  // The first month whose students are counted.
-  const STUDENTS_SINCE = 'أكتوبر 2026';
+  const SPONSOR_LINK = 'https://wa.me/201037398740?text=' + encodeURIComponent('السلام عليكم، أريد أن أكفل طالباً في أكاديمية سنا.');
+  // The registry began on 24 October 2026, so October's students are incomplete, and with
+  // them November's new students and retention: shown as not counted (Kamal, 2026-12-22).
+  const NOT_COUNTED = {
+    '2026-10': ['من حضر في الشهر'],
+    '2026-11': ['الطلاب الجدد', 'نسبة الاستمرار'],
+  };
   const MONTH_NAMES = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const MONTH_COLUMNS = [
     { key: 'الطلاب الجدد', label: 'الطلاب الجدد' },
@@ -168,11 +218,9 @@
     { key: 'الحضور الكلي', label: 'الحضور الكلي' },
     { key: 'مصروف الشهر', label: 'مصروف الشهر', money: true },
     { key: 'تكلفة ساعة التدريس', label: 'تكلفة ساعة التدريس', money: true },
-    { key: 'كفالة الطالب في الشهر', label: 'كفالة الطالب في الشهر', money: true },
     { key: 'التكريمات', label: 'التكريمات' },
   ];
   const TOTAL_COLUMNS = [
-    { key: 'عدد الطلاب الكلي', label: 'الطلاب' },
     { key: 'ساعات التدريس', label: 'ساعات التدريس' },
     { key: 'عدد الحلقات', label: 'الحلقات' },
   ];
@@ -182,22 +230,18 @@
     { term: 'الحضور الكلي', meaning: 'مجموع الحضور في كل الحلقات؛ فمن حضر عشر حلقات عُدّ عشراً.' },
     { term: 'مصروف الشهر', meaning: 'أجور المعلمين، والإدارة، والتكريمات، وسائر المصروفات.' },
     { term: 'تكلفة ساعة التدريس', meaning: 'مصروف الشهر مقسوماً على ساعات التدريس.' },
-    { term: 'كفالة الطالب في الشهر', meaning: 'مصروف الشهر مقسوماً على من حضر من الطلاب، ويُحسب بعد انتهاء الشهر.' },
-    { term: 'لا يُحسب', meaning: 'رقم لم يُعرف لذلك الشهر، كالمصروف قبل أكتوبر 2026، والطلاب قبل أن يبدأ عدّهم في ' + STUDENTS_SINCE + '.' },
-    { term: 'بعد نهاية الشهر', meaning: 'مصروف الشهر الجاري وكفالته وتكلفة ساعته؛ تُحسب حين ينتهي، لأن نصف الشهر يعطي رقماً غير صحيح.' },
+    { term: 'لا يُحسب', meaning: 'رقم لم تكتمل بياناته في ذلك الشهر، فلم نعرضه.' },
+    { term: 'بعد نهاية الشهر', meaning: 'مصروف الشهر الجاري وتكلفة ساعته؛ يُحسبان حين ينتهي، لأن نصف الشهر يعطي رقماً غير صحيح.' },
   ];
   const CHART_COLUMNS = [
     { key: 'من حضر في الشهر', label: 'من حضر من الطلاب' },
     { key: 'الساعات', label: 'ساعات التدريس' },
-    { key: 'مصروف الشهر', label: 'مصروف الشهر (جنيه)', money: true },
-    { key: 'كفالة الطالب في الشهر', label: 'كفالة الطالب في الشهر (جنيه)', money: true },
   ];
 
   function donors() {
     return {
-      MONTH_COLUMNS, TOTAL_COLUMNS, CHART_COLUMNS, TERMS,
+      MONTH_COLUMNS, TOTAL_COLUMNS, CHART_COLUMNS, TERMS, SPONSOR_LINK,
       year: '', years: [], months: [], totals: null, updated: '', status: '', error: '', showCurrent: false,
-      card: { month: '', current: false },
 
       init() {
         this.load();
@@ -220,11 +264,10 @@
             this.year = data.year;
             this.updated = data.updated;
             this.totals = data.totals;
-            this.months = data.months;
-            // The last month that has ended, not the one in progress (Kamal, 2026-11-03).
-            const ended = this.months.filter(m => !this.isCurrent(m.month));
-            const pick = ended.length ? ended[ended.length - 1] : this.months[this.months.length - 1];
-            this.card = { month: pick ? pick.month : '', current: pick ? this.isCurrent(pick.month) : false };
+            this.months = data.months.map(m => {
+              const blank = (NOT_COUNTED[m.month] || []).map(key => [key, '']);
+              return Object.assign({}, m, Object.fromEntries(blank));
+            });
             this.status = this.months.length ? 'حُمّلت أرقام ' + this.year + '.' : 'لا أرقام لهذه السنة بعد.';
           })
           .catch(() => {
@@ -275,19 +318,12 @@
         const text = n.toLocaleString('en-US', { maximumFractionDigits: 2 });
         return c.money ? text + ' جنيه' : text;
       },
-      // What a donor asks first, as one sentence. A clause whose number is missing or zero drops out
-      // (September 2026 has hours but no student count), and hours are rounded: the table keeps the exact value.
+      // The last ended month's students; nothing when that month has no count.
       monthSentence() {
-        const m = this.months.find(x => x.month === this.card.month);
-        if (!m) return '';
-        const students = this.number(m['من حضر في الشهر']);
-        const hours = this.number(m['الساعات']);
-        const kafala = this.number(m['كفالة الطالب في الشهر']);
-        const clauses = [];
-        if (students) clauses.push(['حضر', 'حلقاتِ القرآن ' + students.toLocaleString('en-US') + ' من الطلاب']);
-        if (hours) clauses.push(['بلغت', 'ساعات التدريس ' + Math.round(hours).toLocaleString('en-US') + ' ساعة']);
-        if (kafala) clauses.push(['كانت', 'كفالة الطالب الواحد في الشهر ' + this.show(m, MONTH_COLUMNS.find(c => c.key === 'كفالة الطالب في الشهر'))]);
-        return clauses.map(([verb, rest], i) => (i ? 'و' + verb : verb) + ' ' + rest).join('، ') + (clauses.length ? '.' : '');
+        const m = this.months.filter(x => !this.isCurrent(x.month)).slice(-1)[0];
+        const students = m ? this.number(m['من حضر في الشهر']) : null;
+        return students ? 'حضر حلقاتنا ' + students.toLocaleString('en-US') + ' من الطلاب والطالبات في '
+          + this.monthName(m.month) + '، لم يدفع أحد منهم شيئاً.' : '';
       },
       // The totals start with the first month the system counted (September 2026), not January,
       // so the sentence names that month rather than "the start of the year" (Kamal, 2026-11-01).
@@ -298,10 +334,8 @@
         if (!this.totals) return '';
         const total = key => this.show(this.totals, TOTAL_COLUMNS.find(c => c.key === key));
         const hours = this.number(this.totals['ساعات التدريس']);
-        // The halaqat count from the first month, the students only from the registry's first day.
-        return 'منذ ' + this.firstMonthName() + ' عُقدت في الأكاديمية ' + total('عدد الحلقات') + ' حلقة، وبلغت ساعات التدريس '
-          + (hours === null ? total('ساعات التدريس') : Math.round(hours).toLocaleString('en-US') + ' ساعة')
-          + '. ومنذ ' + STUDENTS_SINCE + ' درس فيها ' + total('عدد الطلاب الكلي') + ' من الطلاب.';
+        return 'منذ ' + this.firstMonthName() + ' عقدنا ' + total('عدد الحلقات') + ' حلقة، وبلغت ساعات التدريس '
+          + (hours === null ? total('ساعات التدريس') : Math.round(hours).toLocaleString('en-US')) + ' ساعة.';
       },
       // One series, one axis: bars from a zero baseline, each month's value in its tooltip.
       chart(c) {
