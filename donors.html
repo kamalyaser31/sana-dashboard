@@ -117,10 +117,11 @@
       <section aria-labelledby="year-h" class="pt-12 border-t border-[#d1dedb]">
         <h2 id="year-h" class="font-amiri text-[32px] font-bold mb-3">عملنا بالأرقام</h2>
         <p class="text-xl max-w-[62ch]"><span x-text="yearSentence()"></span> تُحسب هذه الأرقام من تقارير المعلمين.</p>
-        <div class="mt-5 flex gap-2 items-center">
-          <label for="year" class="font-semibold">السنة</label>
-          <select id="year" x-model="year" @change="load()" class="min-h-[44px] px-3 border border-[#7a8f89] rounded-md bg-white">
-            <template x-for="y in years" :key="y"><option :value="y" :selected="y === year" x-text="y"></option></template>
+        <div class="mt-5 flex gap-2 items-center" x-show="years.length > 1">
+          <label for="year" class="font-semibold">المدة</label>
+          <select id="year" x-model="year" class="min-h-[44px] px-3 border border-[#7a8f89] rounded-md bg-white">
+            <option value="">آخر 12 شهراً</option>
+            <template x-for="y in years" :key="y"><option :value="y" x-text="'سنة ' + y"></option></template>
           </select>
         </div>
         <p class="mt-5" x-show="hasCurrent()">
@@ -159,7 +160,7 @@
         <h2 id="months-h" class="font-amiri text-[32px] font-bold mb-4">كل الأشهر</h2>
         <div class="overflow-x-auto">
           <table class="text-[15px] w-full">
-            <caption x-text="'أرقام كل شهر في ' + year"></caption>
+            <caption x-text="year ? 'أرقام كل شهر في ' + year : 'أرقام الأشهر الأخيرة'"></caption>
             <thead><tr>
               <th scope="col">الشهر</th>
               <template x-for="c in MONTH_COLUMNS" :key="c.key"><th scope="col" x-text="c.label"></th></template>
@@ -208,6 +209,8 @@
     '2026-10': ['من حضر في الشهر'],
     '2026-11': ['الطلاب الجدد', 'نسبة الاستمرار'],
   };
+  // Without a year chosen, the last months run across the years (Kamal, 2026-12-22).
+  const MONTHS_SHOWN = 12;
   const MONTH_NAMES = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const MONTH_COLUMNS = [
     { key: 'الطلاب الجدد', label: 'الطلاب الجدد' },
@@ -253,22 +256,20 @@
           method: 'POST',
           // text/plain keeps the request simple, so the browser sends no CORS preflight.
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          // Without a year the script picks the newest one with an ended month.
-          body: JSON.stringify({ action: 'donors', args: this.year ? { year: this.year } : {} }),
+          body: JSON.stringify({ action: 'donors', args: {} }),
         })
           .then(r => r.json())
           .then(reply => {
             if (!reply.ok) throw new Error(reply.error);
             const data = reply.data;
             this.years = data.years;
-            this.year = data.year;
             this.updated = data.updated;
-            this.totals = data.totals;
-            this.months = data.months.map(m => {
+            this.totals = data.all.totals;
+            this.months = data.all.months.map(m => {
               const blank = (NOT_COUNTED[m.month] || []).map(key => [key, '']);
               return Object.assign({}, m, Object.fromEntries(blank));
             });
-            this.status = this.months.length ? 'حُمّلت أرقام ' + this.year + '.' : 'لا أرقام لهذه السنة بعد.';
+            this.status = this.months.length ? 'حُمّلت الأرقام.' : 'لا أرقام بعد.';
           })
           .catch(() => {
             this.status = '';
@@ -285,11 +286,16 @@
         return month >= this.thisMonth();
       },
       hasCurrent() {
-        return this.months.some(m => this.isCurrent(m.month));
+        return this.inPeriod().some(m => this.isCurrent(m.month));
+      },
+      // The months of the chosen year, or all of them.
+      inPeriod() {
+        return this.months.filter(m => !this.year || m.month.slice(0, 4) === this.year);
       },
       // The ended months, and the one in progress when the donor asks for it.
       shown() {
-        return this.months.filter(m => this.showCurrent || !this.isCurrent(m.month));
+        const list = this.inPeriod().filter(m => this.showCurrent || !this.isCurrent(m.month));
+        return this.year ? list : list.slice(-MONTHS_SHOWN);
       },
       monthTag(month) {
         if (this.isCurrent(month)) return ' (جارٍ)';
@@ -348,14 +354,16 @@
         const shown = new Set();
         const valued = points.filter(p => p.value !== null);
         // An empty frame reads as a broken chart; say why it is empty instead.
-        if (!valued.length) return '<p style="color:#556b73;padding:2rem 0">لا يُحسب بعد في هذه السنة.</p>';
+        if (!valued.length) return '<p style="color:#556b73;padding:2rem 0">لا يُحسب بعد في هذه المدة.</p>';
         shown.add(valued[valued.length - 1].month);
         shown.add(valued.reduce((a, p) => (p.value > a.value ? p : a)).month);
         const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
         const parts = points.map((p, i) => {
           // Right to left, as the page reads: the first month on the right.
           const x = W - side - (i + 1) * slot + (slot - bar) / 2;
-          const label = `<text class="chart-text" x="${x + bar / 2}" y="${H - 8}" text-anchor="middle">${esc(MONTH_NAMES[Number(p.month.slice(5)) - 1])}</text>`;
+          // Many months crowd their names: every second one is written, the last always.
+          const named = points.length <= 7 || (points.length - 1 - i) % 2 === 0;
+          const label = !named ? '' : `<text class="chart-text" x="${x + bar / 2}" y="${H - 8}" text-anchor="middle">${esc(MONTH_NAMES[Number(p.month.slice(5)) - 1])}</text>`;
           // A month not counted gets a grey line on the baseline, so its gap reads as "not counted", not as zero.
           if (p.value === null) return `<rect class="bar-none" x="${x}" y="${base - 3}" width="${bar}" height="3"/>${label}`;
           const h = Math.max(2, (p.value / max) * (base - top));
