@@ -97,6 +97,23 @@
           </tbody>
         </table>
       </div>
+      <h3 id="sponsor-h" class="font-bold mt-6 mb-1">رسالة الكفلاء</h3>
+      <p x-show="!sponsorMonths().length" x-text="'لم ينتهِ شهر في سنة ' + year + ' بعد؛ اختر السنة الماضية من قائمة «السنة».'"></p>
+      <div x-show="sponsorMonths().length" class="max-w-2xl">
+        <p id="sponsor-hint" class="mb-2">خلاصة شهر انتهى مع شكر وتذكير. أرسلها بعد الثالث من الشهر التالي، حين تثبت أرقامه.</p>
+        <label for="sponsor-month" class="font-bold">شهر الرسالة:</label>
+        <select id="sponsor-month" x-model="sponsorMonth" @change="writeSponsorText()" class="border border-gray-700 p-1 min-h-[36px] bg-white mb-2">
+          <template x-for="m in sponsorMonths()" :key="m"><option :value="m" :selected="m === sponsorMonth" x-text="monthName(m)"></option></template>
+        </select>
+        <label for="sponsor-text" class="font-bold block">نص الرسالة، ولك أن تعدّله قبل الإرسال</label>
+        <textarea id="sponsor-text" x-model="sponsorText" rows="11" aria-describedby="sponsor-hint" class="border border-gray-700 p-2 w-full"></textarea>
+        <p class="mt-2 flex flex-wrap gap-2 items-center">
+          <a :href="sponsorLink()" @click="sponsorTooLong() && copySponsorText()" target="_blank" rel="noopener"
+             class="inline-flex items-center border-2 border-gray-900 px-3 py-1.5 min-h-[38px] font-bold rounded"
+             aria-label="أرسل رسالة الكفلاء على WhatsApp، وتختار المستلم هناك (يفتح في نافذة جديدة)">أرسلها على WhatsApp</a>
+          <button type="button" class="border border-gray-900 px-3 py-1.5 min-h-[38px] font-semibold rounded" @click="copySponsorText()">انسخ الرسالة</button>
+        </p>
+      </div>
       </div>
     </section>
 
@@ -635,6 +652,11 @@
     'نسبة الاستمرار', 'عدد الحلقات', 'الساعات', 'الحضور الكلي', 'متوسط الطلاب في الحلقة'];
   // A save may wait up to four minutes for a report being received (LOCK_TIMEOUT_MS).
   const SLOW_MS = 20000;
+  // The longest wa.me link that opened with its text (the teachers' app, 2026-10-28).
+  const WHATSAPP_LINK_LIMIT = 1937;
+  const DONORS_PAGE = 'https://kamalyaser31.github.io/sana-dashboard/donors.html';
+  // The registry began on 24 October 2026, so October's students are not told to sponsors.
+  const STUDENTS_FULL_FROM = '2026-11';
   // API.MAX_PAIRS: one save carries fifty students at most (U-03).
   const MAX_STUDENTS = 50;
 
@@ -663,6 +685,8 @@
       rates: {}, fixedAmounts: {}, payMonth: '', payPassword: '', payEditing: false,
       expMonth: '', expAmount: '',
       msgMonth: '',
+      // The sponsors' monthly message: its month, its text, and the text as written before any edit.
+      sponsorMonth: '', sponsorText: '', sponsorWritten: '',
       // The reports shown for the open student under review.
       review: { ends: [], middle: [] },
       openSections: {}, NUMBER_COLUMNS,
@@ -813,6 +837,14 @@
         if (!this.honDate) this.honDate = this.dayInYear();
         this.pendingHonor = -1;
         this.honorAmountInput = String(data.honorAmount || '');
+        const ended = this.sponsorMonths();
+        // The admin's own wording is kept when a save loads the data again.
+        if (ended.indexOf(this.sponsorMonth) === -1) {
+          this.sponsorMonth = ended[ended.length - 1] || '';
+          this.writeSponsorText();
+        } else if (this.sponsorText === this.sponsorWritten) {
+          this.writeSponsorText();
+        }
         const msgMonths = this.messageMonths();
         if (msgMonths.indexOf(this.msgMonth) === -1) {
           this.msgMonth = msgMonths.length > 1 ? msgMonths[msgMonths.length - 2] : (msgMonths[0] || '');
@@ -904,6 +936,42 @@
         this.openSections[id] = !this.isOpen(id);
         try { sessionStorage.setItem(OPEN_KEY, JSON.stringify(this.openSections)); }
         catch (e) { /* private window: sections close on reload */ }
+      },
+      sponsorMonths() {
+        return this.months().filter(m => m < this.data.today.slice(0, 7));
+      },
+      writeSponsorText() {
+        const row = this.data.monthly.find(r => r[0] === this.sponsorMonth && r[2] === 'الأكاديمية');
+        const value = name => Number(row ? row[this.data.monthlyHeaders.indexOf(name)] : 0) || 0;
+        const line = (label, n) => (n ? '- ' + label + ': ' + Math.round(n).toLocaleString('en-US') : '');
+        this.sponsorWritten = [
+          'السلام عليكم ورحمة الله وبركاته',
+          'جزاكم الله خيراً على كفالتكم لطلاب أكاديمية سنا.',
+          'وهذه خلاصة شهر ' + this.monthName(this.sponsorMonth) + ':',
+          line('الحلقات', value('عدد الحلقات')),
+          line('ساعات التدريس', value('الساعات')),
+          this.sponsorMonth >= STUDENTS_FULL_FROM ? line('من حضر من الطلاب والطالبات', value('من حضر في الشهر')) : '',
+          'وبقية الأرقام في صفحة الأكاديمية: ' + DONORS_PAGE,
+          'ونذكّركم بكفالة الشهر الجديد، وبها يستمر تعليم طلابنا مجاناً. تقبّل الله منكم وبارك لكم.',
+        ].filter(Boolean).join('\n');
+        this.sponsorText = this.sponsorWritten;
+      },
+      sponsorTooLong() {
+        return ('https://wa.me/?text=' + encodeURIComponent(this.sponsorText)).length > WHATSAPP_LINK_LIMIT;
+      },
+      // A text too long for the link is copied, and WhatsApp opens empty to paste it.
+      sponsorLink() {
+        return 'https://wa.me/?text=' + (this.sponsorTooLong() ? '' : encodeURIComponent(this.sponsorText));
+      },
+      copySponsorText() {
+        const failed = () => {
+          document.getElementById('sponsor-text').select();
+          this.status = 'تعذّر النسخ؛ حُدّد النص، فانسخه بيدك.';
+        };
+        if (!navigator.clipboard) return failed();
+        navigator.clipboard.writeText(this.sponsorText).then(() => {
+          this.status = this.sponsorTooLong() ? 'نُسخت رسالة الكفلاء؛ وهي أطول من أن يحملها رابط WhatsApp، فالصقها فيه.' : 'نُسخت رسالة الكفلاء.';
+        }, failed);
       },
       monthRows() {
         return this.data ? this.data.monthly.filter(r => r[0] === this.month) : [];
