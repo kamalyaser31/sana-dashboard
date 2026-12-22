@@ -1,6 +1,6 @@
 # حالة المشروع — sana-dashboard
 
-**الإصدار:** `1.9.0`، منشور على GitHub (`kamalyaser31/sana-dashboard`، عام) وPages: https://kamalyaser31.github.io/sana-dashboard/، و`API_URL` يشير إلى النشر `AKfycbwxv2ue…` (النسخة 46).
+**الإصدار:** `1.9.0`، منشور على GitHub (`kamalyaser31/sana-dashboard`، عام) وPages: https://kamalyaser31.github.io/sana-dashboard/، و`API_URL` يشير إلى النشر `AKfycbwxv2ue…` (النسخة 47).
 **تاريخ التحديث:** `2026-12-22`
 
 ## البنية
@@ -23,6 +23,7 @@
 - قسم «الرواتب والمصروفات» (`#rates`): جدول المستحقات ظاهر بعد فتح الرواتب، وزر «عدّل الأسعار» (`payEditing`، `aria-expanded`) يفتح استمارة `#pay-edit`: الأسعار والثابتة ومبلغ التكريم والمصروفات الأخرى (`expMonth`، `expAmount` يُملأ من `data.expenses` بـ `expenseOf`)، بزر «احفظ الأسعار» (U-02): `changedRates()` و`changedFixed()` و`changedHonorAmount()` و`changedExpense()`، و`savePay()` يرسلها طلباً واحداً (`rn`/`rv`، `fn`/`fv`، `honorAmount`، `em`/`ea`). ولا قسم «مصروفات» ولا «سجل أسعار».
 - قسم «الطلاب» واحد مكان «الطلاب» و«الطلاب الغائبون» و«سجل الطالب» (كمال 2026-11-01): `view` ('active' المبدئي، 'away14'، 'absent'، 'all') و`inView(s)`، و`isActive(s)` = `daysAway(s) <= data.activeDays` (أو بلا تاريخ)؛ و`shownStudents()` من `currentStudents()` و`formerFor(teacher)`، و`viewCount(name)` لقائمة المعلمين. والصف قصير للقراءة (الاسم، والمعلم، وآخر ظهور، وأيام الغياب، والحضور، و«إجراءات»)، و`editMode` («تعديل البيانات»، `aria-pressed`) يضيف خانات الاسم الصحيح (`names`، يُرسل `n<i>`؛ كمال 2026-11-01: لا دمج ولا بدائل) والجنس والميلاد والهاتف، و`saveStudents()` يحفظ `changedStudents()` كلها ثم يطفئه؛ و`studentColumns()` لـ colspan صف الإجراءات. وكل طالب في `<tbody>` له: صفّه، ثم صف «إجراءات» (`openRow` = `k(s)`، `toggleRow(s, i)` ينقل التركيز إلى `act-h-i` ويردّه إلى `act-btn-i`) فيه التفاصيل (`dl`)، وروابط WhatsApp ورسالة الشهر بـ`msgMonth`، وحلقاته (`historyRows(s)`)، و«كرّمه». ويرفض الحفظ أكثر من `MAX_STUDENTS` (50).
 - المراجعة كل 8 حلقات: `s.review` (`count` و`upTo`، وفارغ في غير أحدث سنة) من السكربت، و`view` 'review' يعرض من لهم `upTo`؛ و`loadReview(s, i, part)` يطلب `reviewReports` ('ends' أو 'middle') فيملأ `review` بلا إعادة تحميل البيانات، و`markReviewed(s)` يغلق الصف ويردّ التركيز إلى `students-h`.
+- الحضور: `s.attend` و`data.monthAverages` من السكربت؛ و`attendRows(s)` الأحدث أولاً، و`isLess(s)` لخيار 'less' (نشط ونزل حضوره إلى النصف أو أقل).
 - `downloadStudents(list, title, teacher)`: CSV بـ BOM في المتصفح، والخانة التي تبدأ بـ `= + - @` أو أرقام طويلة تُسبق بـ tab لئلا يقرأها Excel رقماً أو صيغة.
 - رسالة الشهر: `msgMonth` (المبدئي الشهر الماضي) و`monthMessage(s, month)` من `s.months` و`lastHifz` (إن لم يكن `lastHifzDate` بعد الشهر) وتكريمات الشهر من `data.honors`، والضمير بالجنس؛ و`monthLink(s)` رابط `wa.me`.
 - قسم الرواتب: `data.payOpen` يختار بين استمارة «افتح الرواتب» (`unlockPay`) والجداول وزر «أقفل الرواتب» (`lockPay`)؛ و`payData()` يقبل `pay` فارغاً؛ و`focusSoon` ينقل المؤشر بعد أن يُظهر x-show العنصر.

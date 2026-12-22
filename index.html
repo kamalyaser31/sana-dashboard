@@ -274,6 +274,7 @@
             <option value="away14">النشطين الغائبين أكثر من 14 يوماً</option>
             <option value="absent">الغائبين</option>
             <option value="review" x-text="'حانت مراجعتهم (' + dueCount() + ')'">حانت مراجعتهم</option>
+            <option value="less" x-text="'قلّ حضورهم (' + lessCount() + ')'">قلّ حضورهم</option>
             <option value="all">الكل</option>
           </select>
         </div>
@@ -381,6 +382,21 @@
                       </div></template>
                     </div>
                     <p x-show="!s.phone">لا هاتف محفوظ؛ يُكتب من «تعديل البيانات».</p>
+
+                    <template x-if="s.attend && !s.former"><div>
+                      <h4 class="font-bold mb-1">حضوره</h4>
+                      <p x-text="averageText(s)"></p>
+                      <p x-text="trendText(s)"></p>
+                      <table class="text-sm mt-2">
+                        <caption x-text="'حضور ' + s.name + ' في كل شهر، الأحدث أولاً'"></caption>
+                        <thead><tr><th scope="col" class="nowrap">الشهر</th><th scope="col">مرات حضوره</th><th scope="col">متوسط طلاب الأكاديمية</th></tr></thead>
+                        <tbody>
+                          <template x-for="m in attendRows(s)" :key="m.month">
+                            <tr><th scope="row" class="nowrap" x-text="m.label"></th><td x-text="m.count"></td><td x-text="m.average"></td></tr>
+                          </template>
+                        </tbody>
+                      </table>
+                    </div></template>
 
                     <div>
                       <h4 class="font-bold mb-1">حلقاته</h4>
@@ -950,11 +966,12 @@
         if (this.view === 'away14') return active && this.daysAway(s) > 14;
         if (this.view === 'absent') return !active;
         if (this.view === 'review') return this.isDue(s);
+        if (this.view === 'less') return this.isLess(s);
         return true;
       },
       viewLabel() {
         return { active: 'الطلاب النشطون', away14: 'النشطون الغائبون أكثر من 14 يوماً', absent: 'الطلاب الغائبون',
-          review: 'من حانت مراجعتهم',
+          review: 'من حانت مراجعتهم', less: 'من قلّ حضورهم',
           all: 'كل الطلاب' }[this.view];
       },
       // Eight halaqat or more since the last review (R-01).
@@ -963,6 +980,31 @@
       },
       dueCount() {
         return this.currentStudents().filter(s => this.isDue(s)).length;
+      },
+      // Half their earlier attendance or less, and still active: the absent have their own view.
+      isLess(s) {
+        return !!(s.attend && s.attend.less) && this.isActive(s);
+      },
+      lessCount() {
+        return this.currentStudents().filter(s => this.isLess(s)).length;
+      },
+      averageText(s) {
+        return s.attend.average === '' ? 'متوسطه في الشهر يظهر بعد نهاية أول شهر كامل.'
+          : 'متوسطه في الشهر: ' + s.attend.average + '، من الأشهر الكاملة وحدها.';
+      },
+      trendText(s) {
+        const a = s.attend;
+        if (a.recent === '') return 'لم تمضِ عليه ثمانية أسابيع بعد، فلا يُقارن حضوره بما قبله.';
+        const change = this.isLess(s) ? ' قلّ حضوره.' : '';
+        return 'مرات حضوره في آخر 4 أسابيع: ' + a.recent + '، وفي الأربعة التي قبلها: ' + a.before + '.' + change;
+      },
+      attendRows(s) {
+        const now = this.data.today.slice(0, 7);
+        return s.attend.months.slice().reverse().map(m => ({
+          month: m.month, count: m.count,
+          label: this.monthName(m.month) + (m.month === now ? ' (جارٍ)' : m.partial ? ' (ناقص)' : ''),
+          average: this.data.monthAverages[m.month] === undefined ? '-' : this.data.monthAverages[m.month],
+        }));
       },
       reviewText(s) {
         const every = this.data.reviewEvery;
@@ -1022,9 +1064,9 @@
       // The list as the admin sees it, with every column, for Excel: UTF-8 with a BOM.
       downloadStudents(list, title, teacherName) {
         const head = ['الاسم', 'المعلم', 'الجنس', 'الفئة', 'السن', 'سنة الميلاد', 'الهاتف', 'أول ظهور', 'آخر ظهور',
-          'أيام الغياب', 'الحضور', 'آخر حفظ', 'الأوسمة', 'التكريمات'];
+          'أيام الغياب', 'الحضور', 'متوسط الحضور في الشهر', 'آخر حفظ', 'الأوسمة', 'التكريمات'];
         const rows = list.map(s => [s.name, s.teacher, s.gender, s.category, s.age, s.birthYear, s.phone,
-          s.firstSeen, s.lastSeen, this.daysAway(s), s.attendance, s.lastHifz, s.medals, s.honors]);
+          s.firstSeen, s.lastSeen, this.daysAway(s), s.attendance, s.attend ? s.attend.average : '', s.lastHifz, s.medals, s.honors]);
         // A leading tab keeps a phone from becoming a number, and a cell from being read as a formula.
         const cell = v => {
           let text = String(v === undefined || v === null ? '' : v);
