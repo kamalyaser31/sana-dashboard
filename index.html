@@ -273,6 +273,7 @@
             <option value="active">النشطين</option>
             <option value="away14">النشطين الغائبين أكثر من 14 يوماً</option>
             <option value="absent">الغائبين</option>
+            <option value="review" x-text="'حانت مراجعتهم (' + dueCount() + ')'">حانت مراجعتهم</option>
             <option value="all">الكل</option>
           </select>
         </div>
@@ -401,6 +402,30 @@
                       </table>
                       <p x-show="!historyRows(s).length" x-text="s.former ? 'حلقاته في سنة ' + (Number(year) - 1) + '؛ انتقل إليها لتراها.' : 'لا حلقات لهذا الطالب.'"></p>
                     </div>
+
+                    <template x-if="s.review && !s.former"><div>
+                      <h4 class="font-bold mb-1">المراجعة</h4>
+                      <p x-text="reviewText(s)"></p>
+                      <div x-show="s.review.upTo" class="flex flex-wrap gap-2 mt-2">
+                        <button type="button" class="border border-gray-900 px-3 py-1.5 min-h-[38px] font-semibold rounded disabled:opacity-50"
+                                :disabled="busy" :aria-label="'قارن التقريرين الأول والأخير لـ ' + s.name" @click="loadReview(s, i, 'ends')">قارن التقريرين</button>
+                        <button type="button" class="border border-gray-900 px-3 py-1.5 min-h-[38px] font-semibold rounded disabled:opacity-50"
+                                :disabled="busy" :aria-label="'اعرض التقارير بين الأول والأخير لـ ' + s.name" @click="loadReview(s, i, 'middle')">اعرض التقارير بينهما</button>
+                        <button type="button" class="border-2 border-gray-900 px-3 py-1.5 min-h-[38px] font-bold rounded disabled:opacity-50"
+                                :disabled="busy" :aria-label="'تمت مراجعة ' + s.name" @click="markReviewed(s)">تمت المراجعة</button>
+                      </div>
+                      <template x-for="part in ['ends', 'middle']" :key="part"><div>
+                        <template x-for="(r, n) in review[part]" :key="r.day + r.session + r.num">
+                          <section class="mt-3 border-s-4 border-gray-400 ps-3 max-w-3xl" :aria-labelledby="'rev-' + part + '-' + i + '-' + n">
+                            <h5 :id="'rev-' + part + '-' + i + '-' + n" tabindex="-1" class="font-bold" x-text="reviewTitle(r, part, n)"></h5>
+                            <p class="whitespace-pre-line" x-show="r.text" x-text="r.text"></p>
+                            <p x-show="!r.text" x-text="r.link ? 'لم يوجد اسمه في هذا التقرير؛ لعله صُحّح بعد إرساله. افتح التقرير لتبحث عنه.' : 'لم يوجد ملف هذا التقرير.'"></p>
+                            <a x-show="r.link" :href="r.link" target="_blank" rel="noopener" class="underline"
+                               :aria-label="'افتح تقرير ' + r.day + ' ' + r.session + ' كاملاً (نافذة جديدة)'">افتح التقرير كاملاً</a>
+                          </section>
+                        </template>
+                      </div></template>
+                    </div></template>
 
                     <p x-show="s.former" x-text="'تصحيح اسمه وتكريمه من سنة ' + (Number(year) - 1) + '.'"></p>
 
@@ -622,6 +647,8 @@
       rates: {}, fixedAmounts: {}, payMonth: '', payPassword: '', payEditing: false,
       expMonth: '', expAmount: '',
       msgMonth: '',
+      // The reports shown for the open student under review.
+      review: { ends: [], middle: [] },
       openSections: {}, NUMBER_COLUMNS,
 
       init() {
@@ -667,7 +694,8 @@
             this.busy = false;
             clearTimeout(slow);
             if (!reply.ok) return this.fail(reply.error, reply.auth);
-            if (action === 'login') return done(reply);
+            // The reports of a review come alone; the page's data stays as it is.
+            if (action === 'login' || action === 'reviewReports') return done(reply);
             this.load(reply.data);
             this.status = typeof done === 'function' ? done(reply) : done;
           })
@@ -733,6 +761,7 @@
       },
       load(data) {
         this.data = data;
+        this.review = { ends: [], middle: [] };
         // The script shows last year while the new one has no registry yet; later writes go to that year.
         this.year = data.year;
         this.names = {};
@@ -920,11 +949,49 @@
         if (this.view === 'active') return active;
         if (this.view === 'away14') return active && this.daysAway(s) > 14;
         if (this.view === 'absent') return !active;
+        if (this.view === 'review') return this.isDue(s);
         return true;
       },
       viewLabel() {
         return { active: 'الطلاب النشطون', away14: 'النشطون الغائبون أكثر من 14 يوماً', absent: 'الطلاب الغائبون',
+          review: 'من حانت مراجعتهم',
           all: 'كل الطلاب' }[this.view];
+      },
+      // Eight halaqat or more since the last review (R-01).
+      isDue(s) {
+        return !!(s.review && s.review.upTo);
+      },
+      dueCount() {
+        return this.currentStudents().filter(s => this.isDue(s)).length;
+      },
+      reviewText(s) {
+        const every = this.data.reviewEvery;
+        const n = s.review.count;
+        if (!s.review.upTo) return 'حضر ' + n + ' من ' + every + ' قبل المراجعة التالية.';
+        return 'حانت مراجعته: أتمّ ' + every + ' مرات حضور'
+          + (n > every ? '، وبعدها ' + (n - every) + ' للمراجعة التالية.' : '.');
+      },
+      reviewTitle(r, part, n) {
+        const place = part === 'middle' ? n + 2 : (n ? this.data.reviewEvery : 1);
+        return 'التقرير ' + place + ' من ' + this.data.reviewEvery + ': ' + this.ltr(r.day) + '، ' + r.session
+          + (r.num ? '، حلقة ' + r.num : '');
+      },
+      loadReview(s, i, part) {
+        this.status = 'جارٍ قراءة التقارير…';
+        this.call('reviewReports', { teacher: s.teacher, key: s.key, upTo: s.review.upTo, part }, reply => {
+          // The admin may have opened another student meanwhile.
+          if (this.openRow !== this.k(s)) return;
+          this.review[part] = reply.reports;
+          this.status = 'ظهرت تقارير ' + s.name + '.';
+          this.focusSoon('rev-' + part + '-' + i + '-0');
+        });
+      },
+      markReviewed(s) {
+        this.call('markReviewed', { teacher: s.teacher, key: s.key, upTo: s.review.upTo }, () => {
+          this.openRow = '';
+          this.focusSoon('students-h');
+          return 'تمت مراجعة ' + s.name + '، وبدأ عدّه من جديد.';
+        });
       },
       viewCount(teacher) {
         const t = this.data.teachers.find(x => x.name === teacher);
@@ -949,6 +1016,7 @@
         const open = this.openRow !== this.k(s);
         this.openRow = open ? this.k(s) : '';
         this.honReason = '';
+        this.review = { ends: [], middle: [] };
         this.focusSoon(open ? 'act-h-' + i : 'act-btn-' + i);
       },
       // The list as the admin sees it, with every column, for Excel: UTF-8 with a BOM.
